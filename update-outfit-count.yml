@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'outfit_2026.html'
+      - 'outfit_2027.html'
   workflow_dispatch:
 
 jobs:
@@ -18,91 +19,84 @@ jobs:
       - name: Sync counts
         run: |
           python3 - << 'PYEOF'
-          import re
+          import re, os
 
-          with open('outfit_2026.html', encoding='utf-8') as f:
-              html26 = f.read()
+          YEARS = [2026, 2027]   # 新しい年のページを作ったら、ここに年を足す
 
-          months = ['01','02','03','04','05','06','07','08','09','10','11','12']
-          month_names = {'01':'1月','02':'2月','03':'3月','04':'4月','05':'5月','06':'6月',
-                         '07':'7月','08':'8月','09':'9月','10':'10月','11':'11月','12':'12月'}
+          def rd(p):
+              with open(p, encoding='utf-8') as f:
+                  return f.read()
 
-          total_2026 = 0
-          for m in months:
-              block_pat = re.compile(
-                  r'data-month="' + m + r'">(.*?)(?=<div class="month-block"|</div>\s*</div>\s*</div>\s*<div class="year-pagination")',
-                  re.DOTALL
-              )
-              block = block_pat.search(html26)
-              if not block:
+          def wr(p, s):
+              with open(p, 'w', encoding='utf-8') as f:
+                  f.write(s)
+
+          def sync_months(html):
+              """月ごとの枚数を数え、フィルターボタンと月見出しの枚数を合わせる"""
+              total = 0
+              for mm in range(1, 13):
+                  m = '%02d' % mm
+                  pat = re.compile(r'data-month="' + m + r'">(.*?)(?=<div class="month-block"|</div>\s*</div>\s*</div>\s*<div class="year-pagination")', re.DOTALL)
+                  b = pat.search(html)
+                  if not b:
+                      continue
+                  c = len(re.findall(r'class="outfit-item"', b.group(1)))
+                  total += c
+                  html = re.sub(r"(filterMonth\('" + m + r"'\)\">)%d月 \(\d+\)" % mm,
+                                lambda x, c=c, mm=mm: x.group(1) + '%d月 (%d)' % (mm, c), html)
+                  html = re.sub(r'(data-month="' + m + r'".*?month-count">)\d+枚',
+                                lambda x, c=c: x.group(1) + '%d枚' % c, html, count=1, flags=re.DOTALL)
+              return html, total
+
+          # ── 各年ページの枚数 ──
+          totals = {}
+          for y in YEARS:
+              fn = 'outfit_%d.html' % y
+              if not os.path.exists(fn):
                   continue
-              count = len(re.findall(r'class="outfit-item"', block.group(1)))
-              if count == 0:
-                  continue
-              total_2026 += count
+              html, total = sync_months(rd(fn))
+              html = re.sub(r'全\d+枚( · クリックで拡大表示)', lambda x: '全%d枚' % total + x.group(1), html)
+              html = re.sub(r'(%d年 · )\d+枚' % y, lambda x: x.group(1) + '%d枚' % total, html)
+              wr(fn, html)
+              totals[y] = total
+              print('%d年: %d枚' % (y, total))
 
-              html26 = re.sub(
-                  r"filterMonth\('" + m + r"'\)\">" + month_names[m] + r" \(\d+\)",
-                  f"filterMonth('{m}')\">{month_names[m]} ({count})",
-                  html26
-              )
-              html26 = re.sub(
-                  r'(data-month="' + m + r'".*?month-count">)\d+枚',
-                  lambda x: x.group(1) + str(count) + '枚',
-                  html26, flags=re.DOTALL, count=1
-              )
-              print(f'{month_names[m]}: {count}枚')
+          # ── 前後の年ページの「前の年／次の年」リンクの枚数 ──
+          def set_link_count(fn, target_year, cls, n):
+              if not os.path.exists(fn):
+                  return
+              html = rd(fn)
+              new = re.sub(r'(href="outfit_%d\.html" class="pagination-link %s">.*?pagination-count">)\d+枚' % (target_year, cls),
+                           lambda x: x.group(1) + '%d枚' % n, html, count=1, flags=re.DOTALL)
+              if new != html:
+                  wr(fn, new)
 
-          print(f'2026年合計: {total_2026}枚')
+          for y, n in totals.items():
+              set_link_count('outfit_%d.html' % (y - 1), y, 'next', n)
+              set_link_count('outfit_%d.html' % (y + 1), y, 'prev', n)
 
-          with open('outfit_2026.html', 'w', encoding='utf-8') as f:
-              f.write(html26)
+          # ── index.html ──
+          idx = rd('index.html')
+          for y, n in totals.items():
+              idx = re.sub(r'(var OUTFIT_COUNTS\s*=\s*\{[^}]*?\b%d:\s*)\d+' % y, lambda x, n=n: x.group(1) + str(n), idx, count=1)
+              idx = re.sub(r'(href="outfit_%d\.html"[^>]*>%d年 <span class="outfit-count">)\d+枚' % (y, y),
+                           lambda x, n=n: x.group(1) + '%d枚' % n, idx, count=1)
+              idx = re.sub(r'(<a href="outfit_%d\.html" class="archive-card-link">\s*<p class="outfit-year-num">%d</p>\s*<p class="outfit-year-count">)\d+枚' % (y, y),
+                           lambda x, n=n: x.group(1) + '%d枚' % n, idx, count=1)
 
-          html26 = open('outfit_2026.html', encoding='utf-8').read()
-          html26 = re.sub(r'全\d+枚 · クリックで拡大表示', f'全{total_2026}枚 · クリックで拡大表示', html26)
-          html26 = re.sub(r'2026年 · \d+枚', f'2026年 · {total_2026}枚', html26)
-          with open('outfit_2026.html', 'w', encoding='utf-8') as f:
-              f.write(html26)
-
-          with open('index.html', encoding='utf-8') as f:
-              index = f.read()
-
-          y2023 = int(re.search(r'2023:\s*(\d+)', index).group(1))
-          y2024 = int(re.search(r'2024:\s*(\d+)', index).group(1))
-          y2025 = int(re.search(r'2025:\s*(\d+)', index).group(1))
-          new_total = y2023 + y2024 + y2025 + total_2026
-
-          # OUTFIT_COUNTSの2026を正確に更新（var OUTFIT_COUNTS直後の2026:のみ）
-          index = re.sub(
-              r'(var OUTFIT_COUNTS\s*=\s*\{[^}]*2026:\s*)\d+',
-              r'\g<1>' + str(total_2026),
-              index, flags=re.DOTALL
-          )
-
-          # 合計枚数を更新
-          old_total_m = re.search(r'衣装(\d+)枚', index)
-          if old_total_m:
-              old_total = old_total_m.group(1)
-              if old_total != str(new_total):
-                  index = index.replace(f'{old_total}枚', f'{new_total}枚')
-                  print(f'合計: {old_total}枚 → {new_total}枚')
-
-          # outfit-countの2026年枚数
-          index = re.sub(
-              r'(outfit_2026\.html[^>]*>2026年 <span class="outfit-count">)\d+枚',
-              r'\g<1>' + str(total_2026) + r'枚',
-              index
-          )
-          # outfit-year-count
-          index = re.sub(
-              r'(outfit-year-count">)\d+枚(</p>\s*</a>\s*<a href="videos_gif)',
-              r'\g<1>' + str(total_2026) + r'枚\2',
-              index
-          )
-
-          with open('index.html', 'w', encoding='utf-8') as f:
-              f.write(index)
-
+          block = re.search(r'var OUTFIT_COUNTS\s*=\s*\{([^}]*)\}', idx).group(1)
+          grand = sum(int(v) for _, v in re.findall(r'(\d{4}):\s*(\d+)', block))
+          m = re.search(r'衣装(\d+)枚', idx)
+          if m and int(m.group(1)) != grand:
+              old = m.group(1)
+              lines = idx.split('\n')
+              for i, s in enumerate(lines):
+                  if "{date:'" in s:      # 更新履歴は過去の記録なので触らない
+                      continue
+                  lines[i] = re.sub(r'(?<!\d)%s枚' % old, '%d枚' % grand, s)
+              idx = '\n'.join(lines)
+              print('全体: %s枚 → %d枚' % (old, grand))
+          wr('index.html', idx)
           print('完了')
           PYEOF
 
@@ -110,8 +104,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git diff --quiet || (
-            git add outfit_2026.html index.html &&
-            git commit -m "chore: 衣装枚数を自動更新" &&
-            git push
-          )
+          git add outfit_*.html index.html
+          git diff --cached --quiet || (git commit -m "chore: 衣装枚数を自動更新" && git push)

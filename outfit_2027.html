@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>堤礼実 衣装コレクション 2027年</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+JP:wght@300;400&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e0d0c;--surface:#161512;--surface2:#1c1a16;--gold:#c9a96e;--gold-light:#e8d5a8;--cream:#f5f0e8;--muted:#8a8480;--text:#d8d0c4}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-weight:300;line-height:1.8;overflow-x:hidden}
+nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.2rem 3rem;background:rgba(14,13,12,.97);backdrop-filter:blur(4px);border-bottom:1px solid rgba(201,169,110,.1)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:300;letter-spacing:.2em;color:var(--gold);text-decoration:none}
+.nav-years{display:flex;gap:.4rem;align-items:center}
+.nav-year{padding:.35rem 1rem;border:1px solid rgba(201,169,110,.2);background:none;color:var(--muted);font-size:.68rem;letter-spacing:.12em;text-decoration:none;transition:all .3s}
+.nav-year:hover,.nav-year.current{border-color:var(--gold);color:var(--gold);background:rgba(201,169,110,.07)}
+.nav-back{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;border:1px solid rgba(201,169,110,.15);padding:.35rem 1rem}
+.nav-back:hover{color:var(--gold);border-color:var(--gold)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:.3rem;background:none;border:none}
+.hamburger span{display:block;width:22px;height:1px;background:var(--gold);transition:all .3s}
+.hamburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.nav-drawer{display:none;position:fixed;top:0;right:0;bottom:0;width:220px;background:var(--surface);border-left:1px solid rgba(201,169,110,.15);z-index:99;padding:4rem 1.5rem 2rem;flex-direction:column;gap:1rem}
+.nav-drawer.open{display:flex}
+.nav-drawer a{font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.nav-drawer a:hover,.nav-drawer a.current{color:var(--gold)}
+.nav-overlay{display:none;position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.5)}
+.nav-overlay.open{display:block}
+.page-header{padding:4rem 3rem 3rem;position:relative;overflow:hidden}
+.page-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(201,169,110,.05),transparent 70%);pointer-events:none}
+.page-eyebrow{font-size:.68rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:300;color:var(--cream);line-height:1.1}
+.page-title span{display:block;font-style:italic;color:var(--gold-light);font-size:.6em}
+.page-sub{font-size:.8rem;color:var(--muted);margin-top:.8rem;letter-spacing:.08em}
+.page-divider{width:3rem;height:1px;background:var(--gold);margin-top:1.2rem}
+
+/* MONTH FILTER */
+.filter-bar{display:flex;gap:.4rem;flex-wrap:wrap;padding:1rem 3rem;background:var(--bg);border-bottom:1px solid rgba(201,169,110,.08);position:sticky;top:57px;z-index:90}
+.filter-btn{padding:.3rem .9rem;border:1px solid rgba(201,169,110,.18);background:none;color:var(--muted);font-size:.65rem;letter-spacing:.1em;cursor:pointer;transition:all .25s;font-family:'Noto Sans JP',sans-serif}
+.filter-btn:hover{border-color:var(--gold);color:var(--gold)}
+.filter-btn.active{border-color:var(--gold);color:var(--bg);background:var(--gold)}
+.filter-count{font-size:.62rem;letter-spacing:.08em;color:var(--muted);padding:.1rem .5rem;align-self:center}
+.month-block.hidden{display:none}
+@media(max-width:900px){.filter-bar{padding:.8rem 1rem;top:52px}}
+
+.content{padding:2.5rem 3rem}
+.month-block{margin-bottom:3.5rem;scroll-margin-top:8rem}
+.month-block.hidden{display:none}
+.month-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.8rem;padding-bottom:.5rem;border-bottom:1px solid rgba(201,169,110,.15)}
+.month-label{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--gold);letter-spacing:.15em}
+.month-count{font-size:.7rem;color:var(--muted);letter-spacing:.1em}
+.month-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;overflow:hidden}
+.outfit-item{position:relative;overflow:hidden;cursor:pointer;aspect-ratio:3/4;background:var(--surface)}
+.outfit-item img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .5s}
+.outfit-item:hover img{transform:scale(1.06)}
+.outfit-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(14,13,12,.8),transparent 55%);opacity:0;transition:opacity .3s;display:flex;align-items:flex-end;padding:.6rem}
+.outfit-item:hover .outfit-overlay{opacity:1}
+.outfit-overlay span{font-size:.65rem;letter-spacing:.06em;color:var(--gold-light)}
+.year-pagination{display:flex;justify-content:space-between;align-items:center;padding:2.5rem 3rem;border-top:1px solid rgba(201,169,110,.12);margin-top:1rem}
+.pagination-link{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--muted);transition:color .3s;max-width:45%}
+.pagination-link:hover{color:var(--gold)}
+.pagination-link.next{flex-direction:row-reverse;text-align:right}
+.pagination-arrow{font-size:1.2rem;color:var(--gold);flex-shrink:0;transition:transform .3s}
+.pagination-link:hover .pagination-arrow{transform:translateX(-3px)}
+.pagination-link.next:hover .pagination-arrow{transform:translateX(3px)}
+.pagination-label{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.2rem}
+.pagination-year{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--cream)}
+.pagination-count{font-size:.7rem;color:var(--muted)}
+.pagination-center{font-size:.68rem;letter-spacing:.12em;color:var(--muted)}
+.back-to-top{position:fixed;bottom:2rem;right:2rem;width:46px;height:46px;background:var(--surface);border:1px solid rgba(201,169,110,.3);color:var(--gold);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s,background .3s,transform .3s;pointer-events:none;z-index:50}
+.back-to-top.visible{opacity:1;pointer-events:auto}
+.back-to-top:hover{background:rgba(201,169,110,.1);transform:translateY(-2px)}
+.lightbox{display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.92);align-items:center;justify-content:center}
+.lightbox.open{display:flex}
+.lightbox img{max-width:90vw;max-height:90vh;object-fit:contain;border:1px solid rgba(201,169,110,.2)}
+.lightbox-close{position:absolute;top:1.5rem;right:1.5rem;color:var(--gold);font-size:1.8rem;cursor:pointer;background:none;border:none;line-height:1}
+.lb-prev,.lb-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(201,169,110,.15);border:1px solid rgba(201,169,110,.3);color:var(--gold);font-size:1.5rem;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .3s;z-index:1000}
+.lb-prev{left:1.5rem}.lb-next{right:1.5rem}
+.lb-prev:hover,.lb-next:hover{background:rgba(201,169,110,.3)}
+.lb-counter{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);font-size:.72rem;letter-spacing:.15em;color:var(--muted)}
+footer{padding:2rem 3rem;border-top:1px solid rgba(201,169,110,.1);display:flex;justify-content:space-between;align-items:center}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--gold);letter-spacing:.2em}
+.footer-note{font-size:.68rem;color:var(--muted)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s}
+.footer-links a:hover{color:var(--gold)}
+@media(max-width:900px){
+  nav{padding:.8rem 1.2rem}
+  .nav-years{display:none}
+  .nav-back{display:none}
+  .hamburger{display:flex}
+  .page-header,.content{padding:1.5rem}
+  .filter-bar{padding:.8rem 1rem;top:52px}
+  .month-grid{grid-template-columns:repeat(3,1fr)}
+  .year-pagination{flex-direction:column;gap:1.5rem;padding:2rem 1.5rem;align-items:stretch}
+  .pagination-link{max-width:100%}
+  footer{flex-direction:column;gap:.8rem;text-align:center}
+  .back-to-top{bottom:1.2rem;right:1.2rem;width:40px;height:40px}
+  .lb-prev{left:.5rem}.lb-next{right:.5rem}
+}
+
+/* HEART */
+.outfit-item .heart-btn{position:absolute;top:.4rem;right:.4rem;background:rgba(14,13,12,.65);border:1px solid rgba(201,169,110,.3);color:var(--muted);font-size:.85rem;cursor:pointer;width:28px;height:28px;display:flex;align-items:center;justify-content:center;transition:all .3s;z-index:2;opacity:0}
+.outfit-item:hover .heart-btn{opacity:1}
+.outfit-item .heart-btn.faved{color:#e05;border-color:#e05;background:rgba(238,0,85,.1);opacity:1}
+
+</style>
+</head>
+<body>
+
+<div class="nav-overlay" id="nav-overlay" onclick="toggleMenu()"></div>
+<div class="nav-drawer" id="nav-drawer">
+  <a href="outfit_2023.html">2023年 衣装</a>
+  <a href="outfit_2024.html">2024年 衣装</a>
+  <a href="outfit_2025.html">2025年 衣装</a>
+  <a href="outfit_2026.html">2026年 衣装</a>
+  <a href="outfit_2027.html" class="current">2027年 衣装</a>
+  <a href="index.html">← サイトへ戻る</a>
+</div>
+
+<nav>
+  <a href="index.html" class="nav-logo">Reimi Tsutsumi</a>
+  <div class="nav-years">
+    <a href="outfit_2023.html" class="nav-year">2023年</a>
+    <a href="outfit_2024.html" class="nav-year">2024年</a>
+    <a href="outfit_2025.html" class="nav-year">2025年</a>
+    <a href="outfit_2026.html" class="nav-year">2026年</a>
+    <a href="outfit_2027.html" class="nav-year current">2027年</a>
+    
+    <a href="index.html#outfit" class="nav-back">← サイトへ戻る</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="page-header">
+  <p class="page-eyebrow">Outfit Collection · FNN Live News α</p>
+  <h1 class="page-title">2027年<span>衣装コレクション</span></h1>
+  <p class="page-sub">全0枚 · クリックで拡大表示</p>
+  <div class="page-divider"></div>
+</div>
+
+<!-- 月フィルタ -->
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterMonth('all')">すべて</button>
+  <button class="filter-btn" onclick="filterMonth('01')">1月 (0)</button>
+  
+  <span class="filter-count" id="filter-count"></span>
+</div>
+
+<div class="content" id="content">
+<div class="month-block" id="month-2027-1" data-month="01">
+  <div class="month-header"><p class="month-label">1月</p><span class="month-count">0枚</span></div>
+  <div class="month-grid">
+  </div>
+</div>
+
+</div>
+
+<div class="year-pagination">
+  <a href="outfit_2026.html" class="pagination-link prev"><span class="pagination-arrow">←</span><span><span class="pagination-label">前の年</span><span class="pagination-year">2026年の衣装</span><span class="pagination-count">196枚</span></span></a>
+  <span class="pagination-center">2027年 · 0枚</span>
+  <span></span>
+</div>
+
+<footer>
+  <div>
+    <p class="footer-logo">Reimi Tsutsumi</p>
+    <p class="footer-note">堤礼実 非公式ファンサイト · 2027年 衣装コレクション</p>
+    <p class="footer-note">© <span id="copy-year"></span> 坂本涼花</p>
+  </div>
+  <div class="footer-links">
+    <a href="index.html">Top</a>
+    <a href="index.html#favorites">♡ お気に入り</a>
+    <a href="https://www.tiktok.com/@hguhh6?is_from_webapp=1&sender_device=pc" target="_blank">TikTok</a>
+    <a href="https://www.fujitv.co.jp/livenews_alpha/" target="_blank">FNN Live News α</a>
+  </div>
+</footer>
+
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="ページトップへ">↑</button>
+
+<div id="fav-toast" style="position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid rgba(201,169,110,.3);color:var(--gold);padding:.6rem 1.5rem;font-size:.78rem;letter-spacing:.1em;opacity:0;transition:opacity .4s;z-index:200;pointer-events:none"></div>
+<div class="lightbox" id="lb" onclick="if(event.target===this)this.classList.remove('open')">
+  <button class="lightbox-close" onclick="document.getElementById('lb').classList.remove('open')">✕</button>
+  <button class="lb-prev" onclick="lbNav(-1)">‹</button>
+  <button class="lb-next" onclick="lbNav(1)">›</button>
+  <span class="lb-counter" id="lb-counter"></span>
+  <img id="lb-img" src="" alt="">
+</div>
+
+<script>
+// ── Menu ──
+function toggleMenu(){
+  var h=document.getElementById('hamburger');
+  var d=document.getElementById('nav-drawer');
+  var o=document.getElementById('nav-overlay');
+  h.classList.toggle('open');
+  d.classList.toggle('open');
+  o.classList.toggle('open');
+  document.body.style.overflow=d.classList.contains('open')?'hidden':'';
+}
+
+// ── Month filter ──
+
+function filterMonth(mo){
+  document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+  event.target.classList.add('active');
+  var blocks=document.querySelectorAll('.month-block');
+  var shown=0;
+  blocks.forEach(function(b){
+    if(mo==='all'||b.dataset.month===mo){b.classList.remove('hidden');shown++;}
+    else{b.classList.add('hidden');}
+  });
+  document.getElementById('filter-count').textContent=mo==='all'?'':'→ '+shown+'ヶ月表示中';
+}
+
+
+// ── Enhanced Lightbox ──
+var _lbItems=[];var _lbIdx=0;
+function buildLbItems(){
+  _lbItems=Array.from(document.querySelectorAll('.month-block:not(.hidden) .outfit-item img')).map(function(img){return img.src;});
+}
+function lbOpen(src){
+  buildLbItems();
+  _lbIdx=_lbItems.indexOf(src);
+  if(_lbIdx<0)_lbIdx=0;
+  document.getElementById('lb-img').src=_lbItems[_lbIdx];
+  document.getElementById('lb-counter').textContent=(_lbIdx+1)+' / '+_lbItems.length;
+  document.getElementById('lb').classList.add('open');
+}
+function lbNav(dir){
+  if(!_lbItems.length)return;
+  _lbIdx=(_lbIdx+dir+_lbItems.length)%_lbItems.length;
+  document.getElementById('lb-img').src=_lbItems[_lbIdx];
+  document.getElementById('lb-counter').textContent=(_lbIdx+1)+' / '+_lbItems.length;
+}
+document.querySelectorAll('.outfit-item').forEach(function(item){
+  item.addEventListener('click',function(){lbOpen(item.querySelector('img').src);});
+});
+document.addEventListener('keydown',function(e){
+  var lb=document.getElementById('lb');
+  if(!lb.classList.contains('open'))return;
+  if(e.key==='Escape')lb.classList.remove('open');
+  if(e.key==='ArrowLeft')lbNav(-1);
+  if(e.key==='ArrowRight')lbNav(1);
+});
+
+// ── Back to top ──
+window.addEventListener('scroll',function(){
+  var btn=document.getElementById('back-to-top');
+  if(window.scrollY>400)btn.classList.add('visible');
+  else btn.classList.remove('visible');
+});
+
+
+// ── Favorites (outfit pages) ──
+var FAV_KEY='reimi_favorites';
+function loadFavs(){try{var s=localStorage.getItem(FAV_KEY);return s?JSON.parse(s):[];}catch(e){return[];}}
+function saveFavs(items){try{localStorage.setItem(FAV_KEY,JSON.stringify(items));}catch(e){}}
+function isFaved(src){return loadFavs().some(function(f){return f.src===src;});}
+function toggleFav(src,label,btn){
+  var favs=loadFavs();
+  var idx=favs.findIndex(function(f){return f.src===src;});
+  if(idx>=0){favs.splice(idx,1);btn.classList.remove('faved');btn.title='お気に入りに追加';}
+  else{favs.unshift({src:src,label:label});btn.classList.add('faved');btn.title='お気に入り済み';}
+  saveFavs(favs);
+  showFavToast(idx<0);
+}
+function showFavToast(added){
+  var t=document.getElementById('fav-toast');
+  if(!t)return;
+  t.textContent=added?'♡ お気に入りに追加しました':'お気に入りから削除しました';
+  t.style.opacity='1';
+  setTimeout(function(){t.style.opacity='0';},2000);
+}
+// Add heart buttons to all outfit items
+document.querySelectorAll('.outfit-item').forEach(function(item){
+  var img=item.querySelector('img');
+  if(!img)return;
+  var btn=document.createElement('button');
+  btn.className='heart-btn'+(isFaved(img.src)?' faved':'');
+  btn.innerHTML='♡';
+  btn.title=isFaved(img.src)?'お気に入り済み':'お気に入りに追加';
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    toggleFav(img.src, img.alt||img.title||'衣装', btn);
+  });
+  item.appendChild(btn);
+});
+
+// ── Copyright year ──
+document.getElementById('copy-year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
